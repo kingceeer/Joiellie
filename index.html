@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Anniversary Surprise</title>
+<style>
+  :root{
+    --pink:#ff4da6;
+    --pink-dark:#ff3399;
+    --bg:#fde7ef;
+  }
+
+  html,body{height:100%;margin:0;}
+  body{
+    background:var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: "Poppins", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .card{
+    width:450px;
+    max-width:90%;
+    background:#fff;
+    border-radius:18px;
+    padding:28px 30px;
+    box-shadow: 0 18px 28px rgba(0,0,0,0.25), 0 6px 10px rgba(0,0,0,0.12);
+    text-align:center;
+    position:relative;
+  }
+
+  h2{
+    color:var(--pink);
+    font-family: 'Baloo 2', sans-serif;
+    margin:0 0 6px;
+    font-size:28px;
+  }
+
+  p {
+    color:#444;
+    margin:8px 0 18px;
+    line-height:1.25;
+    font-size:14px;
+  }
+
+  .surprise-btn{
+    display:inline-block;
+    background: linear-gradient(180deg, var(--pink) 0%, var(--pink-dark) 100%);
+    color:#fff;
+    border:none;
+    padding:10px 28px;
+    border-radius:28px;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+    transition: transform .18s ease, box-shadow .18s ease;
+    outline: none;
+  }
+  .surprise-btn:active{ transform: translateY(1px) scale(.995); }
+  .surprise-btn:hover{ transform: scale(1.03); }
+
+  .polaroids{
+    margin-top:22px;
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+
+    opacity:0;
+    transform: translateY(18px);
+    pointer-events:none;
+    transition: opacity .6s cubic-bezier(.2,.9,.3,1), transform .6s cubic-bezier(.2,.9,.3,1);
+  }
+
+  .polaroids.show{
+    opacity:1;
+    transform: translateY(0);
+    pointer-events:auto;
+  }
+
+  .polaroid{
+    --r: 0deg;   
+    --i: 0;     
+    width:140px;
+    background:#fff;
+    border-radius:8px;
+    padding:10px 10px 16px;
+    box-shadow: 0 12px 20px rgba(0,0,0,0.18);
+    border: 1px solid rgba(0,0,0,0.06);
+    transform: rotate(var(--r)) translateY(0);
+    transition: transform .5s ease, opacity .4s ease;
+    opacity:0; 
+  }
+
+  .polaroid .float {
+    display:block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .polaroid img{
+    width:100%;
+    height:110px;
+    object-fit:cover;
+    display:block;
+    border-radius:6px;
+  }
+
+  .polaroid .caption{
+    margin-top:8px;
+    font-size:12px;
+    color:#666;
+    text-align:center;
+  }
+
+  @keyframes float {
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-12px); }
+  }
+
+  @media (max-width:480px){
+    .polaroid{ width:120px; }
+    .polaroid img{ height:95px; }
+  }
+</style>
+</head>
+<body>
+  <audio autoplay loop src="Lee Hi (이하이) - ONLY (Easy Lyrics).mp3"></audio>
+  <div class="card" role="region" aria-label="anniversary card">
+    <h2>❤️ Happy Anniversary Babe! ❤️</h2>
+    <p>I LOVE YOU WOIWOI!!!!<br>MWAH MWAAH<br>AMPING ALWAYSSS POWWW!</p>
+
+    <button class="surprise-btn" id="openBtn">Open Surprise</button>
+
+    <div class="polaroids" id="polaroids" aria-hidden="true">
+      <div class="polaroid" data-src="pic1.jpg">
+        <div class="float"><img src="1.jpg" alt="Us 1"></div>
+        <div class="caption">💖💖💖</div>
+      </div>
+      <div class="polaroid" data-src="pic2.jpg">
+        <div class="float"><img src="2.jpg" alt="Us 2"></div>
+        <div class="caption">💖💖💖</div>
+      </div>
+      <div class="polaroid" data-src="pic3.jpg">
+        <div class="float"><img src="3.jpg" alt="Us 3"></div>
+        <div class="caption">💖💖💖</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const btn = document.getElementById('openBtn');
+  const container = document.getElementById('polaroids');
+  const cards = Array.from(container.querySelectorAll('.polaroid'));
+
+  btn.addEventListener('click', () => {
+    if (container.classList.contains('show')) return;
+
+    container.classList.add('show');
+    container.setAttribute('aria-hidden','false');
+
+
+    cards.forEach((card, i) => {
+      const tilt = (Math.random() * 16 - 8).toFixed(2) + 'deg';
+      card.style.setProperty('--r', tilt);
+      card.style.setProperty('--i', i);
+
+      card.style.opacity = 0;
+      card.style.transform = `rotate(${tilt}) translateY(16px) scale(.98)`;
+
+      setTimeout(() => {
+        card.style.transition = 'transform .5s cubic-bezier(.2,.9,.3,1), opacity .45s ease';
+        card.style.opacity = 1;
+        card.style.transform = `rotate(${tilt}) translateY(0) scale(1)`;
+      }, 120 * i); 
+    });
+
+    btn.disabled = true;
+    btn.style.cursor = 'default';
+    btn.style.opacity = 0.95;
+  });
+
+  cards.forEach(c => {
+    const img = c.querySelector('img');
+    img.addEventListener('error', () => {
+      img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">
+          <rect fill="#f3f3f3" width="100%" height="100%"/>
+          <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#bbb" font-family="Arial" font-size="20">Your photo here</text>
+        </svg>`
+      );
+    });
+  });
+</script>
+</body>
+</html>
